@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183153">
+<title>Thomas – Calcul littéral – Diagnostic du socle (10 questions)</title>
+<style>
+*{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%}
+body{margin:0;color:#18253d;background:#f4f6fb;font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{width:100%;max-width:680px;margin:0 auto;padding:16px 14px calc(38px + env(safe-area-inset-bottom))}
+.card{background:white;border:1px solid #dfe5ef;border-radius:17px;padding:19px;margin:11px 0;box-shadow:0 2px 6px #15243a08}
+h1{font-size:1.55rem;line-height:1.22;margin:0 0 9px}
+h2{font-size:1.24rem;margin:0 0 10px}
+p{margin:8px 0 12px}
+.muted{color:#64728a;font-size:.88rem}
+.kicker{font-size:.77rem;letter-spacing:.03em;text-transform:uppercase;font-weight:800;color:#526783}
+.question{font-size:1.28rem;font-weight:750;line-height:1.45;margin:17px 0 18px;overflow-wrap:anywhere}
+.progress{background:#e8edf5;border-radius:999px;height:9px;overflow:hidden;margin:12px 0 18px}
+.progress>div{height:100%;background:#2863ab;transition:width .15s}
+.choice{display:flex;align-items:flex-start;gap:12px;width:100%;border:1.5px solid #d3dae6;border-radius:13px;padding:15px 13px;margin:10px 0;background:#fff;cursor:pointer;min-height:54px}
+.choice:has(input:checked){border-color:#2664b0;background:#edf5ff;box-shadow:inset 0 0 0 1px #2664b0}
+.choice input{flex:0 0 auto;accent-color:#2364b4;width:20px;height:20px;margin:2px 0 0}
+.choice span{flex:1;line-height:1.45;overflow-wrap:anywhere}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:9px;margin:18px 0 1px}
+button{border:0;border-radius:13px;padding:14px 12px;background:#1f3b61;color:white;font-size:1rem;font-weight:750;min-height:52px;cursor:pointer}
+button.secondary{color:#1f3b61;background:#e8eef6}
+button:disabled{opacity:.42;cursor:not-allowed}
+button.full{width:100%;margin:7px 0}
+#result{display:none}
+.score{font-size:2rem;font-weight:800;margin:0 0 4px}
+.report-summary{padding:10px 12px;background:#eef5ff;border-radius:12px;margin:13px 0}
+.review{padding:14px 0;border-top:1px solid #e4e9f2}
+.review h3{margin:0 0 8px;font-size:1rem}
+.good{color:#187044;font-weight:700}
+.bad{color:#a7353c;font-weight:700}
+.explanation{background:#f3f6fb;border-left:3px solid #4f78a7;padding:10px 12px;border-radius:3px 9px 9px 3px;margin:10px 0}
+textarea{width:100%;min-height:180px;padding:12px;background:#fff;border:1px solid #cbd4e3;border-radius:10px;font:0.85rem/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-user-select:text;user-select:text}
+#notice{min-height:24px}
+@media(min-width:520px){main{padding-top:27px}.card{padding:25px}.question{font-size:1.43rem}}
+@media(prefers-reduced-motion:reduce){.progress>div{transition:none}}
+</style>
+</head>
+<body><main>
+<section class="card" id="intro">
+<h1>Thomas · Calcul littéral</h1>
+<p><strong>Diagnostic du socle : addition, multiplication, réduction et factorisation.</strong></p>
+<p class="muted">10 questions · 10 à 15 minutes · Niveau 3e · Adapté à l’iPhone.</p>
+<p>Lis bien les signes <strong>+</strong> et <strong>×</strong>. Choisis une seule réponse par question. Les explications apparaîtront à la fin, pour ne pas influencer les réponses suivantes.</p>
+<p class="muted">Chronomètre discret : début au premier choix de la question 1, fin à la validation de la dernière réponse.</p>
+</section>
+<section class="card" id="quiz">
+<div class="kicker" id="step"></div>
+<div class="progress" aria-label="Progression du quiz"><div id="bar"></div></div>
+<div class="kicker" id="topic"></div>
+<div class="question" id="question"></div>
+<div id="choices" role="radiogroup" aria-label="Choix de la réponse"></div>
+<div class="actions">
+<button type="button" class="secondary" id="prev">Précédent</button>
+<button type="button" id="next">Suivant</button>
+</div>
+<p class="muted" id="hint">Les réponses restent modifiables avant la validation finale.</p>
+</section>
+<section class="card" id="result" aria-live="polite">
+<h2>Résultat du quiz</h2>
+<p class="score" id="score"></p>
+<p id="time"></p>
+<p class="muted" id="timeNote"></p>
+<div class="report-summary" id="categories"></div>
+<div id="reviews"></div>
+<button type="button" class="full" id="share">Partager le résultat (iPhone)</button>
+<button type="button" class="full secondary" id="copy">Copier score et réponses</button>
+<p id="notice" class="muted" aria-live="polite"></p>
+<p class="muted">Texte intégral du résultat (sélectionnable) :</p>
+<textarea id="report" readonly></textarea>
+<button type="button" class="full secondary" id="restart">Recommencer les 10 questions</button>
+</section>
+</main>
+<script>
+(()=>{
+"use strict";
+const Q=[{"topic":"Addition de termes semblables","q":"Réduis : 4x + 3x","choices":["7x","12x²","7x²","12x"],"correct":"7x","explain":"On additionne les coefficients des termes semblables : 4x + 3x = (4 + 3)x = 7x. On ne multiplie pas les x."},{"topic":"Addition de termes différents","q":"Quelle expression est déjà réduite : on ne peut pas regrouper ses deux termes en un seul ?","choices":["4x + 3","4x + 3x","4 + 3","4x² + 3x²"],"correct":"4x + 3","explain":"4x et 3 sont des termes de natures différentes : on ne peut pas les additionner en un seul terme. En revanche, 4x + 3x = 7x, 4 + 3 = 7 et 4x² + 3x² = 7x²."},{"topic":"Multiplication de deux monômes","q":"Calcule : 2x × 3x","choices":["6x²","6x","5x²","5x"],"correct":"6x²","explain":"On multiplie les nombres ET les lettres : 2 × 3 = 6, puis x × x = x². Donc 2x × 3x = 6x². C'est différent de 2x + 3x = 5x."},{"topic":"Addition avec des puissances","q":"Réduis : 3x² + 2x²","choices":["5x²","5x⁴","6x⁴","6x²"],"correct":"5x²","explain":"Les deux termes sont en x². On additionne seulement les coefficients : (3 + 2)x² = 5x². On n'additionne pas les exposants dans une somme."},{"topic":"Multiplication avec des puissances","q":"Calcule : 3x² × 2x","choices":["6x³","6x²","5x³","6x⁴"],"correct":"6x³","explain":"3 × 2 = 6 et x² × x = x³ (deux facteurs x, puis encore un). Donc 3x² × 2x = 6x³."},{"topic":"Réduire n'est pas factoriser","q":"Quelle affirmation est correcte pour 2x² + 6x ?","choices":["On ne peut pas réduire en un seul terme, mais on peut factoriser : 2x(x + 3)","On peut réduire en un seul terme : 8x²","On peut réduire en un seul terme : 8x³","On peut factoriser : 2x(x² + 3)"],"correct":"On ne peut pas réduire en un seul terme, mais on peut factoriser : 2x(x + 3)","explain":"2x² et 6x ne sont pas des termes semblables : pas de réduction en un seul terme. Mais chaque terme contient 2x, donc 2x² + 6x = 2x(x + 3). Une somme peut se factoriser !"},{"topic":"Factoriser une addition","q":"Laquelle de ces égalités est vraie ?","choices":["6x + 9 = 3(2x + 3)","6x + 9 = 15x","6x + 9 = 6x × 9","6x + 9 = 3(2x + 9)"],"correct":"6x + 9 = 3(2x + 3)","explain":"3 est commun à 6x et 9 : 6x + 9 = 3 × 2x + 3 × 3 = 3(2x + 3). C'est la transformation d'une somme en produit."},{"topic":"Reconnaître un facteur commun","q":"Dans quelle expression le facteur x est-il présent dans CHACUN des deux termes ?","choices":["5x² + 10x","5x + 10","5x² + 10","5 + x"],"correct":"5x² + 10x","explain":"5x² contient x et 10x contient aussi x : on peut mettre x en facteur. Dans les trois autres propositions, au moins un terme ne contient pas x."},{"topic":"Identifier un produit","q":"Laquelle de ces expressions est écrite sous la forme d'un PRODUIT, donc sous une forme factorisée ?","choices":["3x(2x + 5)","6x² + 15x","3x + 2x + 5","3x² + 5"],"correct":"3x(2x + 5)","explain":"3x(2x + 5) est un produit de deux facteurs : 3x et (2x + 5). En le développant, on obtient 6x² + 15x, qui est une somme. Une même expression peut donc exister sous les deux formes."},{"topic":"Factoriser au maximum","q":"Factorise AU MAXIMUM 6x² + 9x en mettant en évidence le plus grand facteur commun entier positif et une puissance de x.","choices":["3x(2x + 3)","3(2x² + 3x)","x(6x + 9)","3x(2x² + 3)"],"correct":"3x(2x + 3)","explain":"6x² et 9x ont pour plus grand facteur commun monomial 3x. En divisant chaque terme : 6x² ÷ 3x = 2x ; 9x ÷ 3x = 3. Donc 6x² + 9x = 3x(2x + 3). Les formes 3(2x² + 3x) et x(6x + 9) sont équivalentes, mais pas factorisées au maximum."}];
+const $=id=>document.getElementById(id);
+let index=0,answers=Array(Q.length).fill(null),started=null,locked=false,report="";
+function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let order=Q.map(q=>shuffle(q.choices));
+function formatTime(ms){if(ms===null)return "non mesuré";let s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+" min "+String(s%60).padStart(2,"0")+" s"}
+function showQuestion(){
+ const q=Q[index];
+ $("step").textContent="Question "+(index+1)+" / "+Q.length;
+ $("bar").style.width=(100*(index+1)/Q.length)+"%";
+ $("topic").textContent=q.topic;
+ $("question").textContent=q.q;
+ $("choices").replaceChildren();
+ order[index].forEach((choice,n)=>{
+ const label=document.createElement("label");label.className="choice";
+ const radio=document.createElement("input");radio.type="radio";radio.name="choice";radio.value=choice;radio.checked=answers[index]===choice;
+ radio.addEventListener("change",()=>{
+  if(locked)return;
+  if(index===0&&started===null)started=Date.now();
+  answers[index]=choice;
+  $("next").disabled=false;
+ });
+ const text=document.createElement("span");text.textContent=choice;
+ label.append(radio,text);$("choices").appendChild(label)
+ });
+ $("prev").disabled=index===0;
+ $("next").disabled=answers[index]===null;
+ $("next").textContent=index===Q.length-1?"Valider les 10 réponses":"Question suivante";
+ $("hint").textContent=index===Q.length-1?"Attention : la validation de cette question arrête le chronomètre et affiche les corrections.":"Les réponses restent modifiables avant la validation finale.";
+}
+function next(){
+ if(locked||answers[index]===null)return;
+ if(index<Q.length-1){index++;showQuestion();window.scrollTo({top:0,behavior:"smooth"});return}
+ finish();
+}
+$("next").addEventListener("click",next);
+$("prev").addEventListener("click",()=>{if(index>0&&!locked){index--;showQuestion();window.scrollTo({top:0,behavior:"smooth"})}});
+function finish(){
+ if(locked||answers.some(x=>x===null))return;
+ const duration=started===null?null:Math.max(0,Date.now()-started);
+ const average=duration===null?null:duration/Q.length;
+ locked=true;
+ const score=answers.reduce((n,a,i)=>n+(a===Q[i].correct?1:0),0);
+ $("quiz").style.display="none";$("result").style.display="block";$("intro").style.display="none";
+ $("score").textContent=score+" / "+Q.length;
+ $("time").textContent="Temps total : "+formatTime(duration)+" · Moyenne : "+formatTime(average)+" / question";
+ $("timeNote").textContent="Temps indicatif mesuré de la première sélection à la dernière validation, pauses éventuelles incluses.";
+ const groups={};
+ Q.forEach((q,i)=>{if(!groups[q.topic])groups[q.topic]={correct:0,total:0};groups[q.topic].total++;if(answers[i]===q.correct)groups[q.topic].correct++});
+ const keys=Object.entries(groups);
+ $("categories").textContent=keys.map(([label,stat])=>label+" : "+stat.correct+"/"+stat.total).join(" · ");
+ const lines=["THOMAS – DIAGNOSTIC CALCUL LITTÉRAL – ADDITION / MULTIPLICATION / FACTORISATION",
+ "Score : "+score+"/"+Q.length,
+ "Temps total : "+formatTime(duration),
+ "Temps moyen : "+formatTime(average)+" par question",
+ ...keys.map(([label,stat])=>label+" : "+stat.correct+"/"+stat.total),""
+ ];
+ const reviews=$("reviews");reviews.replaceChildren();
+ Q.forEach((q,i)=>{
+ const correct=answers[i]===q.correct;
+ lines.push((i+1)+". ["+q.topic+"] "+q.q,
+ "Réponse Thomas : "+answers[i],
+ "Réponse attendue : "+q.correct,
+ correct?"JUSTE":"ERREUR",
+ "Explication : "+q.explain,
+ "");
+ const block=document.createElement("div");block.className="review";
+ const heading=document.createElement("h3");heading.textContent="Question "+(i+1)+" — "+q.topic;
+ const status=document.createElement("p");status.className=correct?"good":"bad";status.textContent=correct?"Juste":"Erreur";
+ const details=document.createElement("p");details.textContent=q.q;
+ const selected=document.createElement("p");selected.textContent="Réponse Thomas : "+answers[i];
+ const expected=document.createElement("p");expected.textContent="Réponse attendue : "+q.correct;
+ const exp=document.createElement("div");exp.className="explanation";exp.textContent=q.explain;
+ block.append(heading,status,details,selected,expected,exp);reviews.appendChild(block);
+ });
+ report=lines.join("\n");$("report").value=report;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function fallbackCopy(){
+ const area=$("report");area.focus();area.select();area.setSelectionRange(0,area.value.length);
+ let success=false;try{success=document.execCommand("copy")}catch(e){}
+ $("notice").textContent=success?"Résultat copié. Colle-le dans ChatGPT.":"Sélectionne le texte dans la zone puis utilise Copier.";
+}
+$("copy").addEventListener("click",async()=>{
+ try{if(!navigator.clipboard?.writeText)throw Error("unavailable");await navigator.clipboard.writeText(report);$("notice").textContent="Résultat copié. Colle-le dans ChatGPT."}
+ catch(e){fallbackCopy()}
+});
+$("share").addEventListener("click",async()=>{
+ if(typeof navigator.share==="function"){
+  try{await navigator.share({title:"Résultat de Thomas – Calcul littéral : diagnostic",text:report});$("notice").textContent="Partage effectué.";return}
+  catch(e){if(e&&e.name==="AbortError"){$("notice").textContent="Partage annulé.";return}}
+ }
+ fallbackCopy();
+});
+$("restart").addEventListener("click",()=>{
+ index=0;answers=Array(Q.length).fill(null);started=null;locked=false;report="";order=Q.map(q=>shuffle(q.choices));
+ $("intro").style.display="block";$("quiz").style.display="block";$("result").style.display="none";$("notice").textContent="";
+ showQuestion();window.scrollTo({top:0,behavior:"smooth"});
+});
+showQuestion();
+})();
+</script>
+</body></html>

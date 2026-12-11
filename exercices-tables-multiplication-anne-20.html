@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef3f7">
+<title>Exercices de multiplication – Anne</title>
+<style>
+:root{--bg:#eef3f7;--card:#fff;--ink:#20252b;--muted:#67727d;--accent:#355f7a;--ok:#24753a;--okbg:#eaf6ed;--bad:#a42828;--badbg:#fdecec;--line:#dfe7ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+.hero,.card{background:var(--card);border-radius:22px;box-shadow:0 5px 18px #0000000d}
+.hero{padding:20px;margin-bottom:14px}
+h1{margin:0 0 6px;font-size:1.55rem}
+.sub{color:var(--muted);line-height:1.35}
+.progress{height:10px;background:#dde6ec;border-radius:99px;margin-top:16px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--accent);transition:width .25s ease}
+.card{padding:22px}
+#num{color:var(--muted);font-size:.92rem;margin-bottom:8px}
+#operation{font-size:2rem;font-weight:850;text-align:center;margin:14px 0 18px}
+.answerRow{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:10px}
+input{width:150px;max-width:55vw;font-size:1.6rem;font-weight:750;text-align:center;padding:12px;border:2px solid #cad6de;border-radius:14px;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--accent)}
+button{border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:750;min-height:48px}
+.primary{width:100%;background:var(--accent);color:#fff;margin-top:14px}
+.feedback{display:none;margin-top:14px;padding:12px 14px;border-radius:13px;line-height:1.4;text-align:center}
+.feedback.ok{display:block;background:var(--okbg);color:#175b2b}
+.feedback.bad{display:block;background:var(--badbg);color:#821f1f}
+.hidden{display:none!important}
+.score{text-align:center;font-size:3.3rem;font-weight:850;margin:12px 0 4px}
+.center{text-align:center}
+.review{margin-top:20px}
+.reviewItem{border-top:1px solid var(--line);padding:11px 0;line-height:1.4}
+.small{font-size:.9rem;color:var(--muted)}
+@media(max-width:520px){main{padding:12px}.hero,.card{border-radius:18px}#operation{font-size:1.8rem}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<h1>Exercices de multiplication</h1>
+<div class="sub">Anne • 20 exercices • Réponse libre</div>
+<div class="progress"><div id="bar"></div></div>
+</section>
+
+<section class="card" id="exerciseCard">
+<div id="num"></div>
+<div id="operation"></div>
+<div class="answerRow">
+<input id="answer" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Ta réponse">
+</div>
+<div id="feedback" class="feedback"></div>
+<button class="primary" id="action">Valider</button>
+</section>
+
+<section class="card hidden" id="resultCard">
+<div class="center small">Résultat final</div>
+<div class="score" id="score"></div>
+<div class="center" id="message"></div>
+<button class="primary" id="restart">Recommencer</button>
+<div class="review" id="review"></div>
+</section>
+</main>
+
+<script>
+const exercises=[
+ {a:7,b:8},{a:6,b:9},{a:8,b:7},{a:9,b:4},{a:7,b:6},
+ {a:8,b:8},{a:9,b:7},{a:6,b:6},{a:12,b:4},{a:11,b:6},
+ {a:8,b:9},{a:7,b:7},{a:6,b:8},{a:9,b:9},{a:12,b:7},
+ {a:11,b:8},{a:7,b:12},{a:8,b:6},{a:9,b:11},{a:12,b:8}
+];
+
+let index=0;
+let validated=false;
+let score=0;
+let results=[];
+
+const $=id=>document.getElementById(id);
+const input=$("answer");
+
+function render(){
+ const ex=exercises[index];
+ $("num").textContent="Exercice "+(index+1)+" sur "+exercises.length;
+ $("operation").textContent=ex.a+" × "+ex.b+" = ?";
+ $("bar").style.width=(index/exercises.length*100)+"%";
+ $("feedback").className="feedback";
+ $("feedback").textContent="";
+ $("action").textContent="Valider";
+ input.value="";
+ input.disabled=false;
+ validated=false;
+ setTimeout(()=>input.focus(),50);
+}
+
+function validate(){
+ if(validated) return;
+ const raw=input.value.trim();
+ if(raw===""){
+   $("feedback").className="feedback bad";
+   $("feedback").textContent="Entre une réponse avant de valider.";
+   input.focus();
+   return;
+ }
+ const given=Number(raw);
+ const ex=exercises[index];
+ const expected=ex.a*ex.b;
+ const ok=given===expected;
+ if(ok) score++;
+ results.push({a:ex.a,b:ex.b,given,expected,ok});
+ $("feedback").className=ok?"feedback ok":"feedback bad";
+ $("feedback").textContent=ok
+   ?"Bonne réponse : "+ex.a+" × "+ex.b+" = "+expected+"."
+   :"À revoir : "+ex.a+" × "+ex.b+" = "+expected+".";
+ input.disabled=true;
+ validated=true;
+ $("bar").style.width=((index+1)/exercises.length*100)+"%";
+ $("action").textContent=index===exercises.length-1?"Voir le résultat":"Exercice suivant";
+}
+
+$("action").addEventListener("click",()=>{
+ if(!validated){validate();return;}
+ if(index===exercises.length-1){showResult();return;}
+ index++;
+ render();
+});
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"){
+   e.preventDefault();
+   $("action").click();
+ }
+});
+
+function showResult(){
+ $("exerciseCard").classList.add("hidden");
+ $("resultCard").classList.remove("hidden");
+ $("bar").style.width="100%";
+ $("score").textContent=score+" / 20";
+ $("message").textContent=
+   score===20?"Parfait ! Toutes les réponses sont justes."
+   :score>=17?"Excellent travail !"
+   :score>=14?"Très bien !"
+   :score>=10?"Bien. Continue à automatiser les tables."
+   :"Il faut encore revoir quelques tables.";
+ $("review").innerHTML="<h3>Correction</h3>"+results.map((r,i)=>
+   "<div class='reviewItem'><b>"+(i+1)+". "+(r.ok?"✅":"❌")+" "+r.a+" × "+r.b+" = "+r.expected+"</b>"+
+   (r.ok?"":" <span class='small'>• réponse donnée : "+r.given+"</span>")+"</div>"
+ ).join("");
+}
+
+$("restart").addEventListener("click",()=>{
+ index=0;validated=false;score=0;results=[];
+ $("resultCard").classList.add("hidden");
+ $("exerciseCard").classList.remove("hidden");
+ render();
+});
+
+render();
+</script>
+</body>
+</html>

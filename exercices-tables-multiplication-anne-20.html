@@ -58,6 +58,8 @@ button{border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:75
 <div class="center small">Résultat final</div>
 <div class="score" id="score"></div>
 <div class="center" id="message"></div>
+<div id="sendStatus" style="margin:16px 0;padding:12px;border-radius:12px;background:#f5f8fa;line-height:1.4;text-align:center">Envoi du résultat par e-mail…</div>
+<button class="primary" id="retrySend">Renvoyer le résultat</button>
 <button class="primary" id="restart">Recommencer</button>
 <div class="review" id="review"></div>
 </section>
@@ -132,6 +134,40 @@ input.addEventListener("keydown",e=>{
  }
 });
 
+function buildDetails(){
+ return results.map((r,i)=>
+   (i+1)+". "+(r.ok?"OK":"ERREUR")+" | "+r.a+" x "+r.b+" = "+r.expected+
+   " | Réponse Anne : "+r.given
+ ).join("\n");
+}
+
+async function sendResult(){
+ const status=$("sendStatus");
+ status.textContent="Envoi du résultat par e-mail…";
+ const localDate=new Date().toLocaleString("fr-FR");
+ const mailbox="4002tdn".split("").reverse().join("")+"@"+"moc.liamg".split("").reverse().join("");
+ try{
+   const response=await fetch("https://formsubmit.co/ajax/"+mailbox,{
+     method:"POST",
+     headers:{"Content-Type":"application/json","Accept":"application/json"},
+     body:JSON.stringify({
+       "_subject":"Résultat Tables de multiplication – Anne : "+score+"/20",
+       "_template":"table",
+       "Élève":"Anne",
+       "Exercices":"Tables de multiplication – 20 réponses libres",
+       "Score":score+"/20",
+       "Pourcentage":Math.round(score/20*100)+" %",
+       "Date":localDate,
+       "Détail des réponses":buildDetails()
+     })
+   });
+   if(!response.ok) throw new Error("send");
+   status.innerHTML="✅ Résultat envoyé par e-mail.";
+ }catch(e){
+   status.innerHTML="⚠️ L’envoi a échoué. Touchez « Renvoyer le résultat ».";
+ }
+}
+
 function showResult(){
  $("exerciseCard").classList.add("hidden");
  $("resultCard").classList.remove("hidden");
@@ -147,7 +183,10 @@ function showResult(){
    "<div class='reviewItem'><b>"+(i+1)+". "+(r.ok?"✅":"❌")+" "+r.a+" × "+r.b+" = "+r.expected+"</b>"+
    (r.ok?"":" <span class='small'>• réponse donnée : "+r.given+"</span>")+"</div>"
  ).join("");
+ sendResult();
 }
+
+$("retrySend").addEventListener("click",sendResult);
 
 $("restart").addEventListener("click",()=>{
  index=0;validated=false;score=0;results=[];

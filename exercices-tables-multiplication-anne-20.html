@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eef3f7">
-<title>Exercices de multiplication – Anne</title>
+<title>Multiplication et calcul mental – Anne</title>
 <style>
 :root{--bg:#eef3f7;--card:#fff;--ink:#20252b;--muted:#67727d;--accent:#355f7a;--ok:#24753a;--okbg:#eaf6ed;--bad:#a42828;--badbg:#fdecec;--line:#dfe7ed}
 *{box-sizing:border-box}
@@ -39,8 +39,8 @@ button{border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:75
 <body>
 <main>
 <section class="hero">
-<h1>Exercices de multiplication</h1>
-<div class="sub">Anne • 20 exercices • Réponse libre</div>
+<h1>Multiplication et calcul mental</h1>
+<div class="sub">Anne • 20 exercices • Tables + additions mentales • Réponse libre</div>
 <div class="progress"><div id="bar"></div></div>
 </section>
 
@@ -67,10 +67,10 @@ button{border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:75
 
 <script>
 const exercises=[
- {a:7,b:8},{a:6,b:9},{a:8,b:7},{a:9,b:4},{a:7,b:6},
- {a:8,b:8},{a:9,b:7},{a:6,b:6},{a:12,b:4},{a:11,b:6},
- {a:8,b:9},{a:7,b:7},{a:6,b:8},{a:9,b:9},{a:12,b:7},
- {a:11,b:8},{a:7,b:12},{a:8,b:6},{a:9,b:11},{a:12,b:8}
+ {a:7,b:8,op:"×"},{a:9,b:4,op:"+"},{a:6,b:9,op:"×"},{a:8,b:7,op:"+"},{a:8,b:8,op:"×"},
+ {a:9,b:6,op:"+"},{a:7,b:6,op:"×"},{a:7,b:5,op:"+"},{a:9,b:7,op:"×"},{a:8,b:5,op:"+"},
+ {a:6,b:8,op:"×"},{a:9,b:3,op:"+"},{a:7,b:7,op:"×"},{a:7,b:6,op:"+"},{a:12,b:7,op:"×"},
+ {a:6,b:5,op:"+"},{a:11,b:8,op:"×"},{a:8,b:4,op:"+"},{a:9,b:11,op:"×"},{a:8,b:6,op:"×"}
 ];
 
 let index=0;
@@ -84,7 +84,7 @@ const input=$("answer");
 function render(){
  const ex=exercises[index];
  $("num").textContent="Exercice "+(index+1)+" sur "+exercises.length;
- $("operation").textContent=ex.a+" × "+ex.b+" = ?";
+ $("operation").textContent=ex.a+" "+ex.op+" "+ex.b+" = ?";
  $("bar").style.width=(index/exercises.length*100)+"%";
  $("feedback").className="feedback";
  $("feedback").textContent="";
@@ -106,14 +106,14 @@ function validate(){
  }
  const given=Number(raw);
  const ex=exercises[index];
- const expected=ex.a*ex.b;
+ const expected=ex.op==="×"?ex.a*ex.b:ex.a+ex.b;
  const ok=given===expected;
  if(ok) score++;
- results.push({a:ex.a,b:ex.b,given,expected,ok});
+ results.push({a:ex.a,b:ex.b,op:ex.op,given,expected,ok});
  $("feedback").className=ok?"feedback ok":"feedback bad";
  $("feedback").textContent=ok
-   ?"Bonne réponse : "+ex.a+" × "+ex.b+" = "+expected+"."
-   :"À revoir : "+ex.a+" × "+ex.b+" = "+expected+".";
+   ?"Bonne réponse : "+ex.a+" "+ex.op+" "+ex.b+" = "+expected+"."
+   :"À revoir : "+ex.a+" "+ex.op+" "+ex.b+" = "+expected+".";
  input.disabled=true;
  validated=true;
  $("bar").style.width=((index+1)/exercises.length*100)+"%";
@@ -136,7 +136,7 @@ input.addEventListener("keydown",e=>{
 
 function buildDetails(){
  return results.map((r,i)=>
-   (i+1)+". "+(r.ok?"OK":"ERREUR")+" | "+r.a+" x "+r.b+" = "+r.expected+
+   (i+1)+". "+(r.ok?"OK":"ERREUR")+" | "+r.a+" "+r.op+" "+r.b+" = "+r.expected+
    " | Réponse Anne : "+r.given
  ).join("\n");
 }
@@ -151,10 +151,10 @@ async function sendResult(){
      method:"POST",
      headers:{"Content-Type":"application/json","Accept":"application/json"},
      body:JSON.stringify({
-       "_subject":"Résultat Tables de multiplication – Anne : "+score+"/20",
+       "_subject":"Résultat Maths – Tables et calcul mental – Anne : "+score+"/20",
        "_template":"table",
        "Élève":"Anne",
-       "Exercices":"Tables de multiplication – 20 réponses libres",
+       "Exercices":"20 réponses libres – Tables de multiplication et calcul mental",
        "Score":score+"/20",
        "Pourcentage":Math.round(score/20*100)+" %",
        "Date":localDate,
@@ -177,10 +177,10 @@ function showResult(){
    score===20?"Parfait ! Toutes les réponses sont justes."
    :score>=17?"Excellent travail !"
    :score>=14?"Très bien !"
-   :score>=10?"Bien. Continue à automatiser les tables."
-   :"Il faut encore revoir quelques tables.";
+   :score>=10?"Bien. Continue à automatiser les tables et le calcul mental."
+   :"Il faut encore revoir quelques tables et calculs mentaux.";
  $("review").innerHTML="<h3>Correction</h3>"+results.map((r,i)=>
-   "<div class='reviewItem'><b>"+(i+1)+". "+(r.ok?"✅":"❌")+" "+r.a+" × "+r.b+" = "+r.expected+"</b>"+
+   "<div class='reviewItem'><b>"+(i+1)+". "+(r.ok?"✅":"❌")+" "+r.a+" "+r.op+" "+r.b+" = "+r.expected+"</b>"+
    (r.ok?"":" <span class='small'>• réponse donnée : "+r.given+"</span>")+"</div>"
  ).join("");
  sendResult();
